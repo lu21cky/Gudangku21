@@ -1,0 +1,29 @@
+{
+  "name": "GudangKu Pro — WMS & Sync",
+  "short_name": "GudangKu Pro",
+  "description": "Aplikasi Warehouse Management System (WMS) real-time dengan Firestore Room Sync, Scan Barcode, dan Share WhatsApp.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090b0f",
+  "theme_color": "#090b0f",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GudangKu Pro" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>GudangKu Pro — WMS & Sync</title>
+  <style>
+    :root {
+      --bg: #090b0f;
+      --panel: #11151d;
+      --panel-2: #161b26;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --gold: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.14);
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      padding: 16px 14px 48px;
+    }
+    .app { max-width: 980px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 16px; margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 12px; overflow: hidden; flex-shrink: 0;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .brand-logo img { width: 100%; height: 100%; display: block; }
+    .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.2px; }
+    .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+
+    .sync-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
+      font-size: 0.78rem; border: 1px solid var(--line); background: var(--panel-2);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+    .dot.live { background: var(--emerald); }
+    .dot.err { background: var(--danger); }
+
+    .grid-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px;
+    }
+    .stat {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    }
+    .stat span { font-size: 0.75rem; color: var(--muted); display: block; }
+    .stat strong { font-size: 1.35rem; margin-top: 4px; display: block; color: var(--text); }
+    .stat.gold strong { color: var(--gold); }
+    .stat.emerald strong { color: var(--emerald); }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; }
+    .tab {
+      border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+      padding: 9px 14px; border-radius: 12px; font-weight: 600; font-size: 0.86rem; cursor: pointer; white-space: nowrap;
+    }
+    .tab.active {
+      background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 0.98rem; color: var(--gold); }
+
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--line);
+      background: var(--panel-2); color: var(--text); font-size: 0.9rem;
+    }
+    textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
+      padding: 10px 14px; border-radius: 11px; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+    }
+    button.primary { background: var(--emerald); color: #04110b; border-color: transparent; }
+    button.gold { background: var(--gold-soft); color: #fde047; border-color: rgba(234, 179, 8, 0.35); }
+    button.danger { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .video-box {
+      margin-top: 10px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line);
+      background: #050608; max-width: 420px; display: none;
+    }
+    video { width: 100%; display: block; }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+    .hidden { display: none; }
+    #installBtn { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-logo"><img src="icon-192.png" alt="GudangKu Pro Logo" /></div>
+        <div>
+          <h1>GudangKu Pro</h1>
+          <p>WMS Obsidian • Firestore Room Sync • PWA</p>
+        </div>
+      </div>
+      <div class="sync-bar">
+        <button id="installBtn" class="primary" style="padding: 7px 12px;">Install App</button>
+        <span class="pill"><span id="syncDot" class="dot"></span><span id="syncText">Menghubungkan...</span></span>
+        <input id="roomInput" style="width: 130px; padding: 7px 10px; font-size: 0.84rem;" placeholder="Room ID" />
+        <button id="applyRoomBtn" class="gold" style="padding: 7px 12px;">Masuk Room</button>
+      </div>
+    </div>
+
+    <div class="grid-stats">
+      <div class="stat"><span>Total SKU</span><strong id="statSku">0</strong></div>
+      <div class="stat emerald"><span>Total Stok Akhir</span><strong id="statAkhir">0</strong></div>
+      <div class="stat"><span>Masuk / Keluar</span><strong id="statFlow">0 / 0</strong></div>
+      <div class="stat gold"><span>Selisih Opname</span><strong id="statOpname">0</strong></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="stok">Stok & Transaksi</button>
+      <button class="tab" data-tab="sku">Master SKU</button>
+      <button class="tab" data-tab="scan">Scan Barcode</button>
+      <button class="tab" data-tab="sync">Sync & WA</button>
+    </div>
+
+    <!-- TAB STOK -->
+    <section id="tab-stok" class="card">
+      <h2>Catat Pergerakan Stok / Opname</h2>
+      <div class="row">
+        <div>
+          <label>Pilih SKU</label>
+          <select id="txSku"></select>
+        </div>
+        <div>
+          <label>Jenis</label>
+          <select id="txType">
+            <option value="in">Masuk (+)</option>
+            <option value="out">Keluar (-)</option>
+            <option value="opname">Opname (Set Stok Akhir)</option>
+          </select>
+        </div>
+        <div>
+          <label>Jumlah</label>
+          <input id="txQty" type="number" min="0" step="1" placeholder="0" />
+        </div>
+        <div>
+          <label>Catatan</label>
+          <input id="txNote" placeholder="SJ / Rak / Shift" />
+        </div>
+      </div>
+      <div class="actions">
+        <button id="saveTxBtn" class="primary">Simpan Transaksi</button>
+        <button id="shareWaBtn" class="gold">Share Laporan WA</button>
+      </div>
+
+      <div style="margin-top: 16px;" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Nama</th>
+              <th>Awal</th>
+              <th>Masuk</th>
+              <th>Keluar</th>
+              <th>Opname</th>
+              <th>Akhir</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB SKU -->
+    <section id="tab-sku" class="card hidden">
+      <h2>Tambah / Edit SKU</h2>
+      <div class="row">
+        <div>
+          <label>Kode SKU / Barcode</label>
+          <input id="skuCode" placeholder="Contoh: BRG-001" />
+        </div>
+        <div>
+          <label>Nama Barang</label>
+          <input id="skuName" placeholder="Contoh: Lakban Bening 48mm" />
+        </div>
+        <div>
+          <label>Stok Awal</label>
+          <input id="skuInit" type="number" min="0" value="0" />
+        </div>
+        <div>
+          <label>Satuan</label>
+          <input id="skuUnit" value="pcs" />
+        </div>
+      </div>
+      <div class="actions">
+        <button id="saveSkuBtn" class="primary">Simpan SKU</button>
+      </div>
+      <div style="margin-top: 14px;" class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Kode</th><th>Nama</th><th>Satuan</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="skuTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB SCAN -->
+    <section id="tab-scan" class="card hidden">
+      <h2>Scan Barcode (Kamera / Foto / USB)</h2>
+      <div class="row">
+        <div>
+          <label>Input Manual / Scanner USB</label>
+          <input id="scanManual" placeholder="Arahkan scanner atau ketik kode SKU" />
+        </div>
+        <div>
+          <label>Scan dari Foto / Galeri</label>
+          <input id="scanFile" type="file" accept="image/*" capture="environment" />
+        </div>
+      </div>
+      <div class="actions">
+        <button id="startCamBtn" class="primary">Buka Kamera Live</button>
+        <button id="stopCamBtn" class="danger">Tutup Kamera</button>
+        <button id="findSkuBtn" class="gold">Cari & Pilih SKU</button>
+      </div>
+      <div id="videoBox" class="video-box">
+        <video id="camVideo" playsinline muted></video>
+      </div>
+      <p id="scanResult" class="hint">Belum ada kode yang dipindai. Kamera live membutuhkan HTTPS (GitHub Pages).</p>
+    </section>
+
+    <!-- TAB SYNC & WA -->
+    <section id="tab-sync" class="card hidden">
+      <h2>Ringkasan WhatsApp & Konfigurasi Firebase</h2>
+      <textarea id="waPreview" readonly></textarea>
+      <div class="actions">
+        <button id="copyWaBtn" class="gold">Salin Teks WA</button>
+        <button id="openWaBtn" class="primary">Buka WhatsApp</button>
+        <button id="forcePushBtn">Push Cache ke Firestore</button>
+      </div>
+      <p class="hint">
+        Project aktif: <strong>gudang-ls</strong>. Pastikan Firestore Database di Firebase Console sudah berstatus aktif (Test mode / aturan sesuai kebutuhan).
+      </p>
+    </section>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-flex";
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAsFiTG4PPggb4V7A_SrpA388yRxjSYR9o",
+      authDomain: "gudang-ls.firebaseapp.com",
+      projectId: "gudang-ls",
+      storageBucket: "gudang-ls.firebasestorage.app",
+      messagingSenderId: "109680259239",
+      appId: "1:109680259239:web:886d6350cc3fbcf0deab82"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const ROOM_KEY = "gudangku_room_id";
+    let roomId = (localStorage.getItem(ROOM_KEY) || "GUDANG-UTAMA").trim().toUpperCase();
+    let unsubRoom = null;
+    let camStream = null;
+    let scanLoopId = null;
+
+    let state = {
+      skus: [],
+      flows: {}
+    };
+
+    const el = (id) => document.getElementById(id);
+    const cacheKey = (id) => `gudangku_cache_${id}`;
+
+    function setSyncStatus(mode, text) {
+      const dot = el("syncDot");
+      dot.className = "dot" + (mode === "live" ? " live" : mode === "err" ? " err" : "");
+      el("syncText").textContent = text;
+    }
+
+    function loadCache(id) {
+      try {
+        const raw = localStorage.getItem(cacheKey(id));
+        if (raw) state = JSON.parse(raw);
+      } catch (_) {}
+    }
+
+    function saveCache(id) {
+      localStorage.setItem(cacheKey(id), JSON.stringify(state));
+    }
+
+    async function pushToCloud() {
+      saveCache(roomId);
+      try {
+        await setDoc(doc(db, "rooms", roomId), {
+          roomId,
+          skus: state.skus,
+          flows: state.flows,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        setSyncStatus("live", `Live: ${roomId}`);
+      } catch (err) {
+        console.error(err);
+        setSyncStatus("err", "Cache lokal (cek Rules Firestore)");
+      }
+    }
+
+    function bindRoom(newRoom) {
+      roomId = (newRoom || "GUDANG-UTAMA").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "-");
+      localStorage.setItem(ROOM_KEY, roomId);
+      el("roomInput").value = roomId;
+      loadCache(roomId);
+      renderAll();
+
+      if (unsubRoom) unsubRoom();
+      setSyncStatus("", `Sync: ${roomId}...`);
+
+      unsubRoom = onSnapshot(
+        doc(db, "rooms", roomId),
+        (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            state = {
+              skus: Array.isArray(data.skus) ? data.skus : [],
+              flows: data.flows && typeof data.flows === "object" ? data.flows : {}
+            };
+            saveCache(roomId);
+            renderAll();
+          } else {
+            pushToCloud();
+          }
+          setSyncStatus("live", `Live: ${roomId}`);
+        },
+        (err) => {
+          console.error(err);
+          setSyncStatus("err", "Offline / Rules ditolak");
+        }
+      );
+    }
+
+    function computeRows() {
+      return state.skus.map((s) => {
+        const f = state.flows[s.code] || { in: 0, out: 0, opname: null };
+        const initial = Number(s.initial || 0);
+        const masuk = Number(f.in || 0);
+        const keluar = Number(f.out || 0);
+        const computed = initial + masuk - keluar;
+        const akhir = f.opname !== null && f.opname !== undefined ? Number(f.opname) : computed;
+        const diff = f.opname !== null && f.opname !== undefined ? akhir - computed : 0;
+        return { ...s, initial, masuk, keluar, opname: f.opname, akhir, diff };
+      });
+    }
+
+    function buildWaText() {
+      const rows = computeRows();
+      const lines = [
+        `*LAPORAN STOK GUDANGKU PRO*`,
+        `Room: *${roomId}*`,
+        `Waktu: ${new Date().toLocaleString("id-ID")}`,
+        ""
+      ];
+      if (!rows.length) {
+        lines.push("_Belum ada SKU terdaftar._");
+      } else {
+        rows.forEach((r, i) => {
+          const opText = r.opname !== null && r.opname !== undefined ? ` | Opname: ${r.opname}` : "";
+          lines.push(`${i + 1}. *${r.code}* - ${r.name}: *${r.akhir}* ${r.unit} (M:${r.masuk}/K:${r.keluar}${opText})`);
+        });
+      }
+      return lines.join("
+");
+    }
+
+    function renderAll() {
+      const rows = computeRows();
+      const totalAkhir = rows.reduce((a, b) => a + b.akhir, 0);
+      const totalIn = rows.reduce((a, b) => a + b.masuk, 0);
+      const totalOut = rows.reduce((a, b) => a + b.keluar, 0);
+      const totalDiff = rows.reduce((a, b) => a + b.diff, 0);
+
+      el("statSku").textContent = rows.length;
+      el("statAkhir").textContent = totalAkhir;
+      el("statFlow").textContent = `${totalIn} / ${totalOut}`;
+      el("statOpname").textContent = (totalDiff >= 0 ? "+" : "") + totalDiff;
+
+      el("txSku").innerHTML = rows.length
+        ? rows.map((r) => `<option value="${r.code}">${r.code} — ${r.name} (${r.akhir} ${r.unit})</option>`).join("")
+        : `<option value="">Belum ada SKU</option>`;
+
+      el("stockTableBody").innerHTML = rows.length
+        ? rows.map((r) => `
+          <tr>
+            <td><strong>${r.code}</strong></td>
+            <td>${r.name}</td>
+            <td>${r.initial}</td>
+            <td style="color:#34d399">+${r.masuk}</td>
+            <td style="color:#fca5a5">-${r.keluar}</td>
+            <td>${r.opname ?? "-"}</td>
+            <td><strong>${r.akhir}</strong> ${r.unit}</td>
+          </tr>`).join("")
+        : `<tr><td colspan="7" style="color:var(--muted)">Tambahkan SKU di tab Master SKU.</td></tr>`;
+
+      el("skuTableBody").innerHTML = state.skus.length
+        ? state.skus.map((s) => `
+          <tr>
+            <td><strong>${s.code}</strong></td>
+            <td>${s.name}</td>
+            <td>${s.unit}</td>
+            <td><button class="danger" style="padding:5px 9px;font-size:0.76rem" onclick="window.__delSku('${s.code}')">Hapus</button></td>
+          </tr>`).join("")
+        : `<tr><td colspan="4" style="color:var(--muted)">Belum ada SKU.</td></tr>`;
+
+      el("waPreview").value = buildWaText();
+    }
+
+    window.__delSku = (code) => {
+      state.skus = state.skus.filter((s) => s.code !== code);
+      delete state.flows[code];
+      pushToCloud();
+      renderAll();
+    };
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        ["stok", "sku", "scan", "sync"].forEach((id) => {
+          el("tab-" + id).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+
+    el("applyRoomBtn").addEventListener("click", () => bindRoom(el("roomInput").value));
+
+    el("saveSkuBtn").addEventListener("click", () => {
+      const code = el("skuCode").value.trim().toUpperCase();
+      const name = el("skuName").value.trim();
+      const initial = Number(el("skuInit").value || 0);
+      const unit = (el("skuUnit").value || "pcs").trim();
+      if (!code || !name) return alert("Isi kode SKU dan nama barang.");
+
+      const idx = state.skus.findIndex((s) => s.code === code);
+      if (idx >= 0) state.skus[idx] = { code, name, initial, unit };
+      else state.skus.push({ code, name, initial, unit });
+
+      if (!state.flows[code]) state.flows[code] = { in: 0, out: 0, opname: null };
+      el("skuCode").value = "";
+      el("skuName").value = "";
+      el("skuInit").value = "0";
+      pushToCloud();
+      renderAll();
+    });
+
+    el("saveTxBtn").addEventListener("click", () => {
+      const code = el("txSku").value;
+      const type = el("txType").value;
+      const qty = Number(el("txQty").value);
+      if (!code || Number.isNaN(qty) || qty < 0) return alert("Pilih SKU dan masukkan jumlah valid.");
+
+      const f = state.flows[code] || { in: 0, out: 0, opname: null };
+      if (type === "in") f.in = Number(f.in || 0) + qty;
+      if (type === "out") f.out = Number(f.out || 0) + qty;
+      if (type === "opname") f.opname = qty;
+      state.flows[code] = f;
+
+      el("txQty").value = "";
+      pushToCloud();
+      renderAll();
+    });
+
+    function shareWhatsApp() {
+      const text = buildWaText();
+      el("waPreview").value = text;
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    el("shareWaBtn").addEventListener("click", shareWhatsApp);
+    el("openWaBtn").addEventListener("click", shareWhatsApp);
+    el("copyWaBtn").addEventListener("click", async () => {
+      await navigator.clipboard?.writeText(buildWaText());
+      alert("Teks laporan WA disalin.");
+    });
+    el("forcePushBtn").addEventListener("click", pushToCloud);
+
+    function handleScannedCode(raw) {
+      const code = (raw || "").trim().toUpperCase();
+      if (!code) return;
+      el("scanManual").value = code;
+      const found = state.skus.find((s) => s.code === code);
+      if (found) {
+        el("txSku").value = found.code;
+        el("scanResult").textContent = `Ditemukan: ${found.code} — ${found.name}. Siap dicatat di tab Stok.`;
+      } else {
+        el("scanResult").textContent = `Kode "${code}" belum ada di Master SKU.`;
+      }
+    }
+
+    el("findSkuBtn").addEventListener("click", () => handleScannedCode(el("scanManual").value));
+
+    async function stopCamera() {
+      if (scanLoopId) cancelAnimationFrame(scanLoopId);
+      scanLoopId = null;
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      el("videoBox").style.display = "none";
+    }
+
+    el("stopCamBtn").addEventListener("click", stopCamera);
+
+    el("startCamBtn").addEventListener("click", async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        return alert("Kamera tidak didukung di browser/konteks ini. Gunakan Scan Foto.");
+      }
+      try {
+        await stopCamera();
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const video = el("camVideo");
+        video.srcObject = camStream;
+        await video.play();
+        el("videoBox").style.display = "block";
+
+        const Detector = window.BarcodeDetector ? new window.BarcodeDetector() : null;
+        if (!Detector) {
+          el("scanResult").textContent = "Kamera aktif. Browser ini belum mendukung BarcodeDetector live — pakai Scan Foto atau USB.";
+          return;
+        }
+        const tick = async () => {
+          if (!camStream) return;
+          try {
+            const codes = await Detector.detect(video);
+            if (codes.length) {
+              handleScannedCode(codes[0].rawValue);
+              await stopCamera();
+              return;
+            }
+          } catch (_) {}
+          scanLoopId = requestAnimationFrame(tick);
+        };
+        scanLoopId = requestAnimationFrame(tick);
+      } catch (err) {
+        el("scanResult").textContent = `Gagal buka kamera (${err.name}). Pastikan memakai HTTPS dan izin kamera aktif.`;
+      }
+    });
+
+    el("scanFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!window.BarcodeDetector) {
+        return alert("Scan foto otomatis butuh browser dengan BarcodeDetector. Ketik kode SKU manual.");
+      }
+      const bmp = await createImageBitmap(file);
+      const detector = new window.BarcodeDetector();
+      const codes = await detector.detect(bmp);
+      if (codes.length) handleScannedCode(codes[0].rawValue);
+      else el("scanResult").textContent = "Barcode tidak terbaca dari foto.";
+    });
+
+    bindRoom(roomId);
+  </script>
+</body>
+</html>
